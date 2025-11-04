@@ -1,0 +1,84 @@
+services:
+  # =========================================
+  # 1. SERVICIO DE BASE DE DATOS (MySQL)
+  # =========================================
+  mysql_db:
+    image: mysql:8.0
+    container_name: telitorrhh_db_container
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      TZ: America/Lima
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d
+
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD}" ]
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+    networks:
+      - telitorrhh-network
+
+  # =========================================
+  # 2. SERVICIO DE APLICACIÓN WEB (Tomcat/JSP)
+  # =========================================
+  app_web:
+    build:
+      context: ./app
+    container_name: telitorrhh_tomcat_container
+    image: telitorrhh_app_image
+    environment:
+      TZ: America/Lima
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+
+    extra_hosts:
+      - "localhost:host-gateway"
+    restart: unless-stopped
+    networks:
+      - telitorrhh-network
+
+  # =========================================
+  # 3. NGINX PROXY MANAGER
+  # =========================================
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    environment:
+      # Usar SQLite para evitar problemas con MySQL
+      DB_SQLITE_FILE: /data/database.sqlite
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    depends_on:
+      - app_web
+    networks:
+      - telitorrhh-network
+
+volumes:
+  db_data:
+  npm_data:
+  npm_letsencrypt:
+
+
+networks:
+  telitorrhh-network:
+    driver: bridge

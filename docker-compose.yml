@@ -2,7 +2,7 @@ services:
   # =========================================
   # 1. SERVICIO DE BASE DE DATOS (MySQL)
   # =========================================
-  localhost:
+  mysql_db:
     image: mysql:8.0
     container_name: telitorrhh_db_container
 
@@ -37,16 +37,18 @@ services:
     image: telitorrhh_app_image
     environment:
       TZ: America/Lima
-
+      DB_HOST: mysql-db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD}
     ports:
       - "8080:8080"
 
     depends_on:
-      localhost:
+      mysql_db:
         condition: service_healthy
 
-    extra_hosts:
-      - "localhost:host-gateway"
     restart: unless-stopped
     networks:
       - telitorrhh-network

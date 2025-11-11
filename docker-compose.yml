@@ -2,7 +2,7 @@ services:
   # =========================================
   # 1. SERVICIO DE BASE DE DATOS (MySQL)
   # =========================================
-  mysql_db:
+  localhost:
     image: mysql:8.0
     container_name: telitorrhh_db_container
 
@@ -42,7 +42,7 @@ services:
       - "8080:8080"
 
     depends_on:
-      mysql_db:
+      localhost:
         condition: service_healthy
 
     extra_hosts:

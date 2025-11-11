@@ -1,6 +1,7 @@
-drop database if exists telitorrhh;
-create database if not exists telitorrhh;
-use telitorrhh;
+SET FOREIGN_KEY_CHECKS = 0;
+drop database if exists TelitoRRHH;
+create database if not exists TelitoRRHH;
+use TelitoRRHH;
 
 create table if not exists Rol(
 	Rolid int not null,
@@ -24,7 +25,7 @@ create table if not exists Distritos(
 
 create table if not exists Empresas(
 	Empresaid int auto_increment,
-    FotodeEmpresa LONGBLOB not null,
+    FotodeEmpresa LONGBLOB,
     NombreEmpresa varchar(255) not null unique,
     Distritoid int not null,
     FechacreacionEmpresa timestamp not null default now(),
@@ -52,6 +53,7 @@ create table if not exists Usuarios(
     Correo varchar(100) not null unique,
     Contrasena varchar(255) not null,
     Descripcion varchar(255),
+    Direccion varchar(255),
     Telefono varchar(12) unique,
     DNI varchar(8) unique not null,
     Distritoid int not null,
@@ -63,11 +65,16 @@ create table if not exists Usuarios(
     Fechacreacionusuario timestamp default now(),
     ultimo_acceso timestamp default now(),
     Deshabilitado boolean not null default 0,
+    CuentaActivada boolean not null default 0,
+    ActivacionToken varchar(255),
+    FechaExpiracionToken timestamp,
     Informaciondecontactoid int,
+    Empresaid int,
     Visitas int default 0,
     CONSTRAINT checkdistritoid CHECK (distritoid > 0 AND distritoid < 43),
     CONSTRAINT checkrolid CHECK(Rolid between 1 and 4),
     foreign key (Informaciondecontactoid) references InformacionDeContacto(Informaciondecontactoid),
+    foreign key (Empresaid) references Empresas(Empresaid),
     foreign key (Distritoid) references Distritos(Distritoid),
     foreign key (Rolid) references Rol(Rolid),
     primary key (Usuarioid)
@@ -84,7 +91,6 @@ create table if not exists Publicaciones(
     Titulo varchar(255) not null,
     Empresaid int,
     Usuarioid int not null,
-    FotodeEmpresa LONGBLOB not null,
     Puestodetrabajo text not null,
     Salario decimal(10,2),
     Moneda char(3),
@@ -106,7 +112,6 @@ create table if not exists Incidencias(
     UsuarioReportadoID int,
     UsuarioReportadorID int not null,
     Tipo varchar(100) not null,
-    EmpresaAfectadaID int,
     PublicacionAfectadaID int,
     Fechaincidencia timestamp not null default now(),
     EstadoIncidencia ENUM('Abierta', 'En Proceso', 'Resuelta') NOT NULL DEFAULT 'Abierta',
@@ -118,7 +123,6 @@ create table if not exists Incidencias(
     primary key (IncidenciasID),
 	foreign key (UsuarioReportadoid) references Usuarios(Usuarioid),
     foreign key (UsuarioReportadorID) references Usuarios(Usuarioid),
-    foreign key (EmpresaAfectadaID) references Empresas(Empresaid),
     foreign key (PublicacionAfectadaID) references Publicaciones(Publicacionesid),
     foreign key (AdminResolutorID) references Usuarios(Usuarioid)
 );
@@ -150,7 +154,7 @@ create table if not exists CandidatosShortlist (
 create table if not exists Educacion (
 	idEducacion INT NOT NULL AUTO_INCREMENT,
 	Institucion VARCHAR(70) NOT NULL,
-	Titulo VARCHAR(70) NOT NULL,
+	Titulo VARCHAR(70),
 	FechaFin DATE NOT NULL,
     FechaInicio DATE NOT NULL,
 	Usuarioid INT NOT NULL,
@@ -159,10 +163,13 @@ create table if not exists Educacion (
     references Usuarios (Usuarioid)
 );
 
-create table if not exists Postulaciones(
+-- Recrear tabla Postulaciones con ENUM actualizado (incluye 'Rechazada')
+DROP TABLE IF EXISTS Postulaciones;
+
+create table Postulaciones(
     idPostulaciones INT NOT NULL AUTO_INCREMENT,
     FechaPostulacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    Estado ENUM('Recibida', 'En revisión', 'Aceptada', 'Rechazada') NOT NULL,
+    Estado ENUM('Recibida', 'En revisión', 'Aceptada', 'Rechazada') NOT NULL DEFAULT 'Recibida',
     Publicacionesid INT NOT NULL,
     Usuarioid INT NOT NULL,
     PRIMARY KEY (idPostulaciones),
@@ -188,6 +195,7 @@ create table if not exists Entrevistas (
     Nombre varchar(50) not null,
 	FechaInicio TIMESTAMP NOT NULL,
     FechaFin TIMESTAMP NOT NULL,
+    Duracion VARCHAR(50),
 	Lugar VARCHAR(45) NOT NULL,
 	Tipo ENUM('Virtual', 'Presencial') NOT NULL,
 	Usuarioid INT NOT NULL,
@@ -205,14 +213,13 @@ create table if not exists Entrevistas (
 create table if not exists ExperienciaLaboral (
 	ExperienciaLaboralid INT NOT NULL AUTO_INCREMENT,
 	Puesto VARCHAR(45) NOT NULL,
-    Empresaid INT NOT NULL,
+    empresa_trabajo VARCHAR(255) NOT NULL,
 	FechaInicio DATE NOT NULL,
-	FechaFin DATE NOT NULL,
+	FechaFin DATE,
 	Descripcion varchar(255) NOT NULL,
 	Usuarioid INT NOT NULL,
 	PRIMARY KEY (ExperienciaLaboralid, Usuarioid),
-    foreign key (Usuarioid) references Usuarios (Usuarioid),
-    foreign key (Empresaid) references Empresas (Empresaid)
+    foreign key (Usuarioid) references Usuarios (Usuarioid)
 );
 
 create table if not exists Habilidades (
@@ -228,6 +235,7 @@ create table if not exists Idiomas (
     Idiomasid INT NOT NULL AUTO_INCREMENT,
     Idioma VARCHAR(45) NOT NULL,
     Nivel ENUM('Nativo', 'Avanzado', 'Intermedio', 'Básico') NOT NULL,
+    Porcentaje INT DEFAULT 50,
     Usuarioid INT NOT NULL,
     PRIMARY KEY (Idiomasid),
     foreign key (Usuarioid) references Usuarios (Usuarioid)
@@ -236,12 +244,10 @@ create table if not exists Idiomas (
 create table if not exists ProyectosDestacados (
     ProyectoID INT AUTO_INCREMENT PRIMARY KEY,
     Usuarioid INT NOT NULL,
-    Empresaid INT NOT NULL,
     TituloProyecto VARCHAR(100) NOT NULL,
     DescripcionProyecto TEXT,
     EnlaceProyecto VARCHAR(255),
     Etiquetas VARCHAR(255),
-    foreign key (Empresaid) references Empresas(Empresaid),
     FOREIGN KEY (Usuarioid) REFERENCES Usuarios(Usuarioid)
 );
 
@@ -293,3 +299,17 @@ create table if not exists Visualizaciones (
     CONSTRAINT chk_vista_publicacion CHECK (UsuarioVistoID IS NOT NULL OR PublicacionVistaID IS NOT NULL),
     CONSTRAINT chk_vista_usuario CHECK (UsuarioVistoID IS NULL OR UsuarioVisualizadorID != UsuarioVistoID)
 );
+
+-- Tabla para tokens de recuperación de contraseña
+CREATE TABLE IF NOT EXISTS Password_Reset_Tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    correo VARCHAR(100) NOT NULL,
+    token VARCHAR(100) UNIQUE NOT NULL,
+    fecha_expiracion TIMESTAMP NOT NULL,
+    usado BOOLEAN DEFAULT FALSE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_token (token),
+    INDEX idx_correo (correo),
+    INDEX idx_expiracion (fecha_expiracion)
+);
+

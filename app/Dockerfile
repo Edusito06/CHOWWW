@@ -1,7 +1,7 @@
 # 1. Usa la imagen oficial de Tomcat 10.1 con Amazon Corretto 17
 FROM tomcat:10.1-jdk17-corretto
 
-RUN yum update -y && \
+RUN yum install -y git curl wget && \
     yum clean all && \
     rm -rf /var/cache/yum
 

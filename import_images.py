@@ -39,14 +39,26 @@ def get_user_image_url(gender):
     elif gender == 'F':
         gender_param = "female"
     
-    try:
-        response = requests.get(f"https://randomuser.me/api/?gender={gender_param}")
-        response.raise_for_status()
-        data = response.json()
-        return data['results'][0]['picture']['large']
-    except requests.exceptions.RequestException as e:
-        print(f"Error al obtener imagen de randomuser.me para género {gender}: {e}")
-        return None
+    max_attempts = 3
+    attempt = 0
+    while attempt < max_attempts:
+        try:
+            response = requests.get(f"https://randomuser.me/api/?gender={gender_param}")
+            response.raise_for_status()
+            data = response.json()
+            if data['results']:
+                return data['results'][0]['picture']['large']
+            else:
+                attempt += 1
+                print(f"Intento {attempt} para género {gender}: No se obtuvo resultado. Reintentando...")
+        except requests.exceptions.RequestException as e:
+            attempt += 1
+            print(f"Error al obtener imagen de randomuser.me para género {gender} (intento {attempt}): {e}")
+    
+    # Si llegamos aquí, es que después de 3 intentos no funcionó.
+    print(f"ADVERTENCIA: No se pudo obtener imagen para género {gender} después de {max_attempts} intentos. Usando imagen por defecto.")
+    # Podemos devolver una imagen por defecto, por ejemplo, una imagen genérica de perfil.
+    return "https://via.placeholder.com/400?text=Sin+Imagen"
 
 def get_company_image_url(name):
     """Devuelve una URL de imagen de ui-avatars.com para una empresa."""

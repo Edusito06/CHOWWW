@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Context>
+<Context 
+    docBase="telitorrhh"
+    path="/"
+    reloadable="true"
+    crossContext="true">
+    
+    <!-- Configuración para manejar correctamente el proxy reverso -->
     <Valve className="org.apache.catalina.valves.RemoteIpValve"
-           remoteIpHeader="X-Forwarded-For"
-           proxiesHeader="X-Forwarded-By"
-           protocolHeader="X-Forwarded-Proto"
-           protocolHeaderHttpsValue="https"
-           hostHeader="X-Forwarded-Host" />
+        remoteIpHeader="X-Forwarded-For"
+        protocolHeader="X-Forwarded-Proto"
+        protocolHeaderHttpsValue="https"/>
+        
+    <!-- Configuración adicional para headers del proxy -->
+    <Parameter name="contextPath" value="/" override="false"/>
+    
 </Context>

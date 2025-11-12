@@ -1,6 +1,4 @@
 SET FOREIGN_KEY_CHECKS = 0;
-drop database if exists TelitoRRHH;
-create database if not exists TelitoRRHH;
 use TelitoRRHH;
 
 create table if not exists Rol(

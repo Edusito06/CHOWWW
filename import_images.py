@@ -7,7 +7,8 @@ from urllib.parse import quote_plus
 # --- CONFIGURACIÓN DE LA BASE DE DATOS ---
 # Por favor, reemplaza estos valores con los de tu conexión a la base de datos.
 DB_CONFIG = {
-    'host': 'mysql_db',
+    'host': '127.0.0.1',
+    'port': 3307,
     'user': 'telitorrhh',
     'password': 'telitorrhh',
     'database': 'TelitoRRHH'

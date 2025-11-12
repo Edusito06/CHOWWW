@@ -47,9 +47,6 @@ services:
       mysql_db:
         condition: service_healthy
 
-    extra_hosts:
-      - "localhost:mysql_db"
-
     restart: unless-stopped
     networks:
       - telitorrhh-network

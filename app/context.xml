@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <Valve className="org.apache.catalina.valves.RemoteIpValve"
+           remoteIpHeader="X-Forwarded-For"
+           proxiesHeader="X-Forwarded-By"
+           protocolHeader="X-Forwarded-Proto"
+           protocolHeaderHttpsValue="https"
+           hostHeader="X-Forwarded-Host" />
+</Context>

@@ -8,7 +8,7 @@ RUN yum install -y git curl wget && \
 COPY mysql-connector-j-8.4.0.jar /usr/local/tomcat/lib/
 
 # 3. Copia tu archivo .war compatible con Jakarta EE
-COPY TelitoRRHH-war.war /usr/local/tomcat/webapps/ROOT.war
+COPY TELITO_BODEGUERO.war /usr/local/tomcat/webapps/ROOT.war
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8080/ || exit 1
